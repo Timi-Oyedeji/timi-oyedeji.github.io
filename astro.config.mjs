@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://timi-oyedeji.github.io",
+  site: "https://timileyinoyedeji.com",
   vite: {
     plugins: [tailwindcss()],
   },
