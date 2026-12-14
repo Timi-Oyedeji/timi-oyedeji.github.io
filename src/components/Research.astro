@@ -1,0 +1,155 @@
+---
+import Icon from "./Icon.astro";
+import Rich from "./Rich.astro";
+import Section from "./Section.astro";
+import { siteConfig } from "../config";
+import { hasSection } from "../lib/site";
+
+const { intro, groups } = siteConfig.research;
+const visibleGroups = groups.filter((group) => group.areas.length > 0);
+---
+
+{
+  hasSection.research && (
+    <Section id="research" title="Research">
+      {intro && (
+        <p class="max-w-[46rem] text-lg leading-[1.5] tracking-tight md:text-xl md:leading-[1.45]">
+          <Rich text={intro} />
+        </p>
+      )}
+
+      {visibleGroups.map((group) => {
+        const illustrated = group.areas.some((area) => area.image || area.video);
+        return (
+          <div class="mt-14 md:mt-16">
+            <h3 class="text-xl font-semibold tracking-tight">{group.title}</h3>
+
+            {illustrated ? (
+              // Figures: two equal 4:3 frames side by side.
+              <div class="mt-6 grid gap-x-6 gap-y-10 md:grid-cols-2">
+                {group.areas.map((area) => (
+                  <figure>
+                    {area.video ? (
+                      <div class="relative aspect-[4/3] overflow-hidden rounded-md bg-surface">
+                        {/* multiply turns the clip's white background into the plate tone */}
+                        <video
+                          muted
+                          loop
+                          playsinline
+                          preload="none"
+                          poster={area.video.poster}
+                          width={area.video.width}
+                          height={area.video.height}
+                          aria-label={area.video.alt}
+                          data-figure-video
+                          class="h-full w-full object-cover mix-blend-multiply"
+                        >
+                          <source src={area.video.src} type="video/mp4" />
+                        </video>
+                        <button
+                          type="button"
+                          hidden
+                          data-video-toggle
+                          aria-label="Pause animation"
+                          class="absolute top-2 right-2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-fg text-inverse-fg opacity-80 transition-opacity duration-150 on-inverse hover:opacity-100 active:opacity-100"
+                        >
+                          <span data-icon="pause"><Icon name="player-pause" class="h-5 w-5" /></span>
+                          <span data-icon="play" class="hidden"><Icon name="player-play" class="h-5 w-5" /></span>
+                        </button>
+                      </div>
+                    ) : (
+                      area.image && (
+                        <div class="aspect-[4/3] overflow-hidden rounded-md bg-surface">
+                          <img
+                            src={area.image.src}
+                            srcset={area.image.srcset}
+                            sizes="(min-width: 75rem) 27rem, (min-width: 48rem) 45vw, 100vw"
+                            alt={area.image.alt}
+                            width={area.image.width}
+                            height={area.image.height}
+                            loading="lazy"
+                            decoding="async"
+                            class={area.image.fit === "contain"
+                              ? "h-full w-full object-contain p-6"
+                              : "h-full w-full object-cover"}
+                          />
+                        </div>
+                      )
+                    )}
+                    {area.caption && (
+                      <p class="mt-2 font-mono text-xs text-fg-muted">{area.caption}</p>
+                    )}
+                    <figcaption class="mt-4">
+                      <h4 class="text-md font-semibold">{area.title}</h4>
+                      {area.description && (
+                        <p class="mt-1 text-base text-fg-muted">{area.description}</p>
+                      )}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            ) : (
+              <div class="mt-6 grid gap-8 md:grid-cols-2 md:gap-6">
+                {group.areas.map((area) => (
+                  <div>
+                    <h4 class="text-md font-semibold">{area.title}</h4>
+                    {area.description && (
+                      <p class="mt-1 max-w-[46ch] text-base text-fg-muted">{area.description}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </Section>
+  )
+}
+
+<script>
+  // Figure clips play only while visible, never under reduced motion, and
+  // can be paused (WCAG 2.2.2). A clip the visitor paused stays paused.
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.querySelectorAll<HTMLVideoElement>("[data-figure-video]").forEach((video) => {
+    const button = video.parentElement?.querySelector<HTMLButtonElement>("[data-video-toggle]");
+    const pauseIcon = button?.querySelector("[data-icon=pause]");
+    const playIcon = button?.querySelector("[data-icon=play]");
+    let userPaused = reduce.matches;
+    let visible = false;
+
+    const render = () => {
+      const playing = !video.paused;
+      button?.setAttribute("aria-label", playing ? "Pause animation" : "Play animation");
+      pauseIcon?.classList.toggle("hidden", !playing);
+      playIcon?.classList.toggle("hidden", playing);
+    };
+    const update = () => {
+      if (visible && !userPaused) video.play().catch(() => {});
+      else video.pause();
+    };
+
+    video.addEventListener("play", render);
+    video.addEventListener("pause", render);
+
+    if (button) {
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        userPaused = !video.paused;
+        if (!userPaused) video.preload = "auto";
+        update();
+        if (!userPaused) video.play().catch(() => {});
+      });
+    }
+
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        update();
+      },
+      { threshold: 0.4 },
+    ).observe(video);
+    render();
+  });
+</script>

@@ -1,0 +1,13 @@
+---
+// Renders text with [[phrase]] markers. A marked phrase gets the site's one
+// highlight: a pale band behind the phrase (see .highlight in
+// global.css). Everything else is plain text.
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const parts = text.split(/\[\[(.+?)\]\]/);
+---
+
+{parts.map((part, i) => (i % 2 === 1 ? <span class="highlight">{part}</span> : part))}

@@ -1,0 +1,65 @@
+---
+import Section from "./Section.astro";
+import { siteConfig } from "../config";
+import { hasSection } from "../lib/site";
+
+const { email } = siteConfig.social;
+const [emailUser, emailDomain] = email ? email.split("@") : ["", ""];
+---
+
+{
+  hasSection.contact && (
+    <Section id="contact" title="Contact">
+      {siteConfig.contact.message && (
+        <p class="max-w-[46rem] text-md md:text-lg">{siteConfig.contact.message}</p>
+      )}
+
+      {email && (
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <a
+            href={`mailto:${email}`}
+            class="inline-block py-2 text-md font-semibold text-accent underline decoration-1 underline-offset-[0.2em] transition-colors duration-150 hover:text-accent-hover sm:text-lg"
+          >
+            {emailUser}@<wbr />{emailDomain}
+          </a>
+          <button
+            type="button"
+            hidden
+            data-copy={email}
+            class="inline-flex min-h-11 items-center rounded-md px-4 font-mono text-sm text-fg ring-1 ring-fg-muted transition-colors duration-150 ring-inset hover:bg-surface active:bg-surface"
+          >
+            <span data-copy-label>Copy address</span>
+          </button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </div>
+      )}
+
+    </Section>
+  )
+}
+
+<script>
+  // Copy-to-clipboard; the button only appears where the Clipboard API exists.
+  const button = document.querySelector<HTMLButtonElement>("[data-copy]");
+  const label = button?.querySelector("[data-copy-label]");
+  const status = document.querySelector("[data-copy-status]");
+
+  if (button && label && navigator.clipboard) {
+    button.hidden = false;
+    let timer: number | undefined;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        label.textContent = "Copied";
+        if (status) status.textContent = "Email address copied to the clipboard.";
+      } catch {
+        label.textContent = "Copy failed. Select the address instead.";
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        label.textContent = "Copy address";
+        if (status) status.textContent = "";
+      }, 2400);
+    });
+  }
+</script>

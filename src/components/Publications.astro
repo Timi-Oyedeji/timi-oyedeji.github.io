@@ -1,0 +1,40 @@
+---
+import Section from "./Section.astro";
+import { siteConfig } from "../config";
+import { hasSection } from "../lib/site";
+---
+
+{
+  hasSection.publications && (
+    <Section id="publications" title="Selected publications" tone="surface">
+      <ol class="max-w-[70ch] space-y-8">
+        {siteConfig.publications.map((pub) => {
+          const href = pub.doi ? `https://doi.org/${pub.doi}` : pub.url;
+          return (
+            <li>
+              <h3 class="text-md font-semibold">
+                {href ? (
+                  <a href={href} target="_blank" rel="noopener noreferrer" class="text-link">
+                    {pub.title}
+                  </a>
+                ) : (
+                  pub.title
+                )}
+              </h3>
+              <p class="mt-1 text-base text-fg-muted">{pub.authors}</p>
+              <p class="text-base text-fg-muted">
+                <i>{pub.venue}</i>, <span class="tabular-nums">{pub.year}</span>
+                {pub.doi && (
+                  <>
+                    {". "}
+                    <span class="font-mono text-sm">doi:{pub.doi}</span>
+                  </>
+                )}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </Section>
+  )
+}

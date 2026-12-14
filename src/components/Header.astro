@@ -1,78 +1,151 @@
 ---
+import Icon from "./Icon.astro";
+import Mark from "./Mark.astro";
 import { siteConfig } from "../config";
+import { navSections } from "../lib/site";
 
-const hasProjects = siteConfig.projects && siteConfig.projects.length > 0;
-const hasExperience = siteConfig.experience && siteConfig.experience.length > 0;
-const hasEducation = siteConfig.education && siteConfig.education.length > 0;
+interface Props {
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const base = home ? "" : "/";
 ---
 
-<header
-  id="header"
-  class="fixed top-0 left-0 right-0 z-50 hidden md:block transition-all duration-300"
->
-  <nav class="max-w-7xl mx-auto px-8 py-4">
-    <ul class="flex items-center gap-8 justify-center">
-      <li>
-        <a
-          href="#about"
-          class="text-gray-700 hover:text-black transition-colors font-medium"
-        >
-          About
-        </a>
-      </li>
-      {
-        hasProjects && (
-          <li>
-            <a
-              href="#projects"
-              class="text-gray-700 hover:text-black transition-colors font-medium"
-            >
-              Projects
-            </a>
-          </li>
-        )
-      }
-      {
-        hasExperience && (
-          <li>
-            <a
-              href="#experience"
-              class="text-gray-700 hover:text-black transition-colors font-medium"
-            >
-              Experience
-            </a>
-          </li>
-        )
-      }
-      {
-        hasEducation && (
-          <li>
-            <a
-              href="#education"
-              class="text-gray-700 hover:text-black transition-colors font-medium"
-            >
-              Education
-            </a>
-          </li>
-        )
-      }
-    </ul>
+<header class="sticky top-0 z-50 bg-bg">
+  <nav
+    class="container-page flex h-16 items-center justify-between gap-4"
+    aria-label="Main"
+  >
+    <a
+      href={home ? "#top" : "/"}
+      class="-ml-1 inline-flex min-h-11 items-center gap-3 px-1 text-md font-semibold tracking-tight transition-colors duration-150 hover:text-accent"
+    >
+      <Mark class="h-5 w-5" />
+      {siteConfig.name}
+    </a>
+
+    {
+      navSections.length > 0 && (
+        <>
+          <ul class="hidden items-center md:flex">
+            {navSections.map((section) => (
+              <li>
+                <a
+                  href={`${base}#${section.id}`}
+                  data-nav-link={section.id}
+                  class="inline-flex min-h-11 items-center px-3 font-mono text-sm text-fg-muted decoration-fg decoration-2 underline-offset-8 transition-colors duration-150 hover:text-fg aria-[current=true]:text-fg aria-[current=true]:underline"
+                >
+                  {section.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <button
+            type="button"
+            class="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-fg transition-colors duration-150 hover:bg-surface active:bg-surface md:hidden"
+            aria-controls="mobile-nav"
+            aria-expanded="false"
+            aria-label="Open menu"
+            data-menu-toggle
+          >
+            <span data-menu-icon="open">
+              <Icon name="menu" class="h-6 w-6" />
+            </span>
+            <span data-menu-icon="close" class="hidden">
+              <Icon name="close" class="h-6 w-6" />
+            </span>
+          </button>
+        </>
+      )
+    }
   </nav>
+
+  {
+    navSections.length > 0 && (
+      <div
+        id="mobile-nav"
+        hidden
+        class="bg-bg pb-4 opacity-0 transition-[opacity,translate] duration-200 ease-[var(--ease-standard)] -translate-y-2 data-[open]:translate-y-0 data-[open]:opacity-100 md:hidden"
+      >
+        <ul class="container-page flex flex-col">
+          {navSections.map((section) => (
+            <li>
+              <a
+                href={`${base}#${section.id}`}
+                data-nav-link={section.id}
+                data-menu-link
+                class="flex min-h-11 items-center font-mono text-md text-fg-muted transition-colors duration-150 hover:text-fg aria-[current=true]:text-fg"
+              >
+                {section.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
 </header>
 
 <script>
-  window.addEventListener("scroll", () => {
-    const header = document.getElementById("header");
-    if (window.scrollY > 100) {
-      header?.classList.add("bg-white/80", "backdrop-blur-sm");
+  // Mobile menu
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.getElementById("mobile-nav");
+
+  function setOpen(open: boolean) {
+    if (!toggle || !menu) return;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    toggle.querySelector("[data-menu-icon='open']")?.classList.toggle("hidden", open);
+    toggle.querySelector("[data-menu-icon='close']")?.classList.toggle("hidden", !open);
+    if (open) {
+      menu.hidden = false;
+      requestAnimationFrame(() => menu.setAttribute("data-open", ""));
     } else {
-      header?.classList.remove("bg-white/80", "backdrop-blur-sm");
+      menu.removeAttribute("data-open");
+      menu.hidden = true;
+    }
+  }
+
+  toggle?.addEventListener("click", () =>
+    setOpen(toggle.getAttribute("aria-expanded") !== "true"),
+  );
+  menu
+    ?.querySelectorAll("[data-menu-link]")
+    .forEach((link) => link.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && toggle?.getAttribute("aria-expanded") === "true") {
+      setOpen(false);
+      toggle.focus();
     }
   });
-</script>
 
-<style>
-  html {
-    scroll-behavior: smooth;
+  // Mark the section in view as current (aria-current), home page only.
+  const links = document.querySelectorAll<HTMLAnchorElement>("[data-nav-link]");
+  // The hero (#top) has no nav link; when it is in view, nothing is current.
+  const sections = Array.from(
+    new Set(["top", ...Array.from(links, (link) => link.dataset.navLink)]),
+  )
+    .map((id) => (id ? document.getElementById(id) : null))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (sections.length > 0 && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          links.forEach((link) => {
+            if (link.dataset.navLink === entry.target.id) {
+              link.setAttribute("aria-current", "true");
+            } else {
+              link.removeAttribute("aria-current");
+            }
+          });
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    sections.forEach((section) => observer.observe(section));
   }
-</style>
+</script>

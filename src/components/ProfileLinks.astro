@@ -1,0 +1,40 @@
+---
+// Profile links (LinkedIn, GitHub, Google Scholar, …) with icon and label.
+import Icon from "./Icon.astro";
+import { profileLinks } from "../lib/site";
+
+interface Props {
+  class?: string;
+  /** Icon-only variant for tight spaces; labels stay available to screen readers. */
+  compact?: boolean;
+  /** Icon-only below the sm breakpoint, labelled from sm up. */
+  iconsOnPhone?: boolean;
+}
+
+const { class: className = "", compact = false, iconsOnPhone = false } = Astro.props;
+---
+
+{
+  profileLinks.length > 0 && (
+    <ul class:list={["flex flex-wrap items-center gap-x-6", className]}>
+      {profileLinks.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={compact ? link.label : undefined}
+            class:list={[
+              "inline-flex min-h-11 items-center gap-2 font-mono text-sm transition-colors duration-150 hover:text-accent active:text-accent-hover",
+              compact && "min-w-11 justify-center",
+              iconsOnPhone && "max-sm:min-w-11 max-sm:justify-center",
+            ]}
+          >
+            <Icon name={link.icon} class="h-[1.125rem] w-[1.125rem] shrink-0" />
+            {!compact && <span class:list={[iconsOnPhone && "max-sm:sr-only"]}>{link.label}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

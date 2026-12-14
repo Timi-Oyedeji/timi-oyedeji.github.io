@@ -1,0 +1,33 @@
+---
+// Shared section frame. The heading sits in the left margin on wide screens,
+// like a section heading in a paper; sections are separated by background
+// tone and space, not lines.
+interface Props {
+  id: string;
+  title: string;
+  tone?: "base" | "surface";
+}
+
+const { id, title, tone = "base" } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={`${id}-title`}
+  class:list={[
+    "scroll-mt-16 py-16 md:py-24",
+    tone === "surface" ? "bg-surface" : "bg-bg",
+  ]}
+>
+  <div class="container-page grid gap-8 lg:grid-cols-12">
+    <h2
+      id={`${id}-title`}
+      class="text-2xl font-semibold tracking-tight lg:col-span-3"
+    >
+      {title}
+    </h2>
+    <div class="lg:col-span-9">
+      <slot />
+    </div>
+  </div>
+</section>

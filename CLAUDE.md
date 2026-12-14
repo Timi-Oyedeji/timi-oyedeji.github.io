@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a modern, minimalist portfolio template built with Astro and Tailwind CSS v4. It's designed to be easily customizable through a single configuration file while maintaining a clean, professional appearance.
+Personal website of Timileyin Oyedeji (computational and simulation engineer), built with Astro and Tailwind CSS v4, deployed to GitHub Pages at timileyinoyedeji.com. Originally based on the DevPortfolio template (MIT, see LICENSE.md), since redesigned with its own brand.
 
 ## Tech Stack
 
 - **Astro**: Static site generator
-- **Tailwind CSS v4**: Utility-first CSS framework using the new @tailwindcss/vite plugin
-- **TypeScript**: For type-safe configuration
-- **Tabler Icons**: Icon library
+- **Tailwind CSS v4**: via the @tailwindcss/vite plugin
+- **TypeScript**: type-safe content configuration
+- **Tabler Icons** (outline) and one Simple Icons mark (Google Scholar), inlined as SVG paths in `src/lib/icons.ts`
 
 ## Development Commands
 
@@ -21,44 +21,30 @@ npm run build     # Build for production
 npm run preview   # Preview production build
 ```
 
+Do not change the deployment workflow (`.github/workflows/deploy.yml`), dependency versions or domain settings.
+
 ## Architecture
 
-The project follows a component-based architecture with all customization centralized in `src/config.ts`:
+- **Content** (`src/config.ts`): single source of truth for all text, links and data. Strings marked "highlightable" accept `[[phrase]]`, rendered by `Rich.astro` as the site's one highlight (a pale accent band, `.highlight`).
+- **Derived state** (`src/lib/site.ts`): which sections/nav links show (`hasSection`, `navSections`), profile links, CV availability (checked on disk at build time) and its file size.
+- **Design tokens** (`src/styles/global.css`): colours (named by job: `bg`, `surface`, `fg`, `fg-muted`, `accent`, …), fonts, type scale, radii, the `.highlight` band and `.text-link`. Tailwind's default palette and type scale are switched off, so use only token utilities (`text-fg-muted`, `bg-surface`, `text-md`, `rounded-md`). Contrast ratios are documented there; recalculate if a colour changes.
+- **Layout** (`src/layouts/Layout.astro`): head metadata, header, footer; used by `index.astro` and `404.astro`.
+- **Components** (`src/components/`): `Section` (shared frame: heading in the left margin, sections separated by background tone), `Hero`, `About`, `Research`, `Projects`, `Publications`, `CV` (with `Experience`, `Education`, `CvEntry`), `Contact`, `Header`, `Footer`, `ProfileLinks`, `Icon`, `Mark` (brand mark), `Rich`.
+- Sections and nav links hide automatically when their data is empty (Publications and CV are currently hidden).
 
-- **Components** (`src/components/`): Individual Astro components for each section (Hero, About, Projects, Experience, Education, Header, Footer)
-- **Main Layout** (`src/pages/index.astro`): Single-page layout that imports all components
-- **Configuration** (`src/config.ts`): Single source of truth for all content and customization
+## Design rules in force
 
-### Key Architectural Decisions
+The site follows a written brand brief. Keep to it when editing:
 
-1. **Single Configuration File**: All content is managed through `src/config.ts` to make customization simple
-2. **Conditional Rendering**: Sections automatically hide if their data is removed from the config
-3. **Component Independence**: Each section is a self-contained component that reads from the config
-4. **Accent Color System**: Single `accentColor` in config propagates throughout the site via CSS custom properties
+- Fonts: Source Serif 4 (reading, headings) and IBM Plex Mono (technical details), self-hosted in `public/fonts/` with OFL licences. No other families.
+- No gradients, eyebrow labels (small uppercase text above headings), middot-separated chips/pills, thick side borders, decorative numbering or lines between sections.
+- The accent colour marks only the main action on a screen and the highlight band; everything else is neutral.
+- Text sizes and spacing come from the scales; every text pair must pass WCAG 2.2 AA (calculate, don't estimate).
+- Interactive elements: at least 44×44px, visible `:focus-visible` ring, hover and active states. Motion 150–400ms, transform/opacity only, removed under `prefers-reduced-motion`.
+- Copy: British English (except "modeling", which the owner spells with one l), sentence case, no hype words or exclamation marks.
 
-## Important Implementation Details
+## Assets
 
-- The site uses Tailwind CSS v4 with the Vite plugin configuration
-- No linting or testing framework is currently configured
-- All components are in `.astro` format (not React/Vue/etc)
-- The project uses IBM Plex Mono font loaded from Google Fonts
-- Social links in the config are all optional and will conditionally render
-
-## Working with Components
-
-When modifying components:
-1. Components read directly from the imported `siteConfig` object
-2. Use Tailwind utility classes for styling
-3. Maintain the existing monospace font aesthetic
-4. Use Tabler Icons for consistency with existing icons
-
-## Configuration Structure
-
-The `src/config.ts` exports a `siteConfig` object with these sections:
-- Basic info: name, title, description, accentColor
-- Social links: email, linkedin, twitter, github (all optional)
-- aboutMe: string
-- skills: string[]
-- projects: array of {name, description, link, skills}
-- experience: array of {company, title, dateRange, bullets}
-- education: array of {school, degree, dateRange, achievements}
+- `public/images/profile.webp`: portrait (600×750); `public/og.png`: social share image; `public/favicon.svg`, `public/apple-touch-icon.png`: brand mark.
+- `public/documents/Oyedeji_CV.pdf`: the CV; the download button appears only when this file exists.
+- `public/images/research/`: Research figures, all shown in equal 4:3 frames. `cfd-motorbike-{720,1280}.webp` is cropped from the owner's render `~/foam/Gpu_runs/gpu_pics/motorbike2.png`; `phase-field-sintering.mp4` (+ `-poster.webp`) is the left half of `~/Downloads/Media2.mp4` (made by the owner's former group; their logo in the clip is the credit), muted, zoom leader lines painted out, padded to 4:3. Clips play only while visible, never under reduced motion, and have a pause button.

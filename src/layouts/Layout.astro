@@ -1,0 +1,73 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { siteConfig } from "../config";
+import { displayName } from "../lib/site";
+import "../styles/global.css";
+
+interface Props {
+  /** Page-specific title; the home page uses name and role. */
+  title?: string;
+  description?: string;
+  /** True on the home page; other pages link to its sections. */
+  home?: boolean;
+}
+
+const {
+  title = `${displayName} – ${siteConfig.title}`,
+  description = siteConfig.description,
+  home = false,
+} = Astro.props;
+
+const site = Astro.site ?? new URL("https://timileyinoyedeji.com");
+const canonical = new URL(Astro.url.pathname, site).href;
+const shareImage = new URL("/og.png", site).href;
+---
+
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- Matches --color-bg in global.css (meta tags cannot read CSS tokens). -->
+    <meta name="theme-color" content="#f9fbfc" />
+    <meta name="generator" content={Astro.generator} />
+    {home && <link rel="canonical" href={canonical} />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${displayName}, ${siteConfig.title}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link
+      rel="preload"
+      href="/fonts/source-serif-4/SourceSerif4-Roman.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body class="bg-bg font-serif text-fg">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-fg focus:px-4 focus:py-3 focus:font-mono focus:text-sm focus:text-inverse-fg"
+    >
+      Skip to content
+    </a>
+    <Header home={home} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer home={home} />
+  </body>
+</html>

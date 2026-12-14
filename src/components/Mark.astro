@@ -1,0 +1,24 @@
+---
+// Brand mark: a 3×3 patch of mesh cells with the centre cell (the control
+// volume) filled. Drawn in currentColor; also used for the favicon.
+interface Props {
+  class?: string;
+}
+
+const { class: className = "h-5 w-5" } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  class={className}
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect x="9" y="9" width="6" height="6" fill="currentColor"></rect>
+  <path
+    d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"></path>
+</svg>

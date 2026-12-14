@@ -1,0 +1,51 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Mark from "../components/Mark.astro";
+import { navSections } from "../lib/site";
+import { siteConfig } from "../config";
+---
+
+<Layout
+  title={`Page not found – ${siteConfig.name}`}
+  description="This page does not exist."
+>
+  <section class="bg-bg py-24 md:py-32">
+    <div class="container-page grid gap-8 lg:grid-cols-12">
+      <Mark class="h-12 w-12 text-fg-muted lg:col-span-3" />
+      <div class="lg:col-span-9">
+        <h1 class="text-3xl font-semibold tracking-display md:text-4xl">
+          This page doesn’t exist
+        </h1>
+        <p class="mt-6 max-w-[52ch] text-lg text-fg-muted">
+          The link may be out of date, or the address may have a typo. Everything
+          on this site is on the home page.
+        </p>
+        <a
+          href="/"
+          class="mt-8 inline-flex min-h-11 items-center rounded-md bg-accent px-5 font-mono text-sm text-on-accent transition-[background-color,translate] duration-150 hover:bg-accent-hover active:translate-y-px"
+        >
+          Go to the home page
+        </a>
+        {
+          navSections.length > 0 && (
+            <p class="mt-8 text-base text-fg-muted">
+              Or go straight to{" "}
+              {navSections.map((section, i) => (
+                <>
+                  <a href={`/#${section.id}`} class="text-link text-fg">
+                    {section.label.toLowerCase()}
+                  </a>
+                  {i < navSections.length - 2
+                    ? ", "
+                    : i === navSections.length - 2
+                      ? " or "
+                      : "."}
+                </>
+              ))}
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Layout>
