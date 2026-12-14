@@ -45,6 +45,6 @@ The site follows a written brand brief. Keep to it when editing:
 
 ## Assets
 
-- `public/images/profile.webp`: portrait (600×750); `public/og.png`: social share image; `public/favicon.svg`, `public/apple-touch-icon.png`: brand mark.
+- `public/images/profile.webp`: portrait (600×750); `public/og.png`: social share image; `public/favicon.svg` (linked with `?v=N`; bump N when it changes, browsers cache favicons hard), `public/favicon.ico`, `public/apple-touch-icon.png`: brand mark.
 - `public/documents/Oyedeji_CV.pdf`: the CV; the download button appears only when this file exists.
 - `public/images/research/`: Research figures, all shown in equal 4:3 frames. `cfd-motorbike-{720,1280}.webp` is cropped from the owner's render `~/foam/Gpu_runs/gpu_pics/motorbike2.png`; `phase-field-sintering.mp4` (+ `-poster.webp`) is the left half of `~/Downloads/Media2.mp4` (made by the owner's former group; their logo in the clip is the credit), muted, zoom leader lines painted out, padded to 4:3. Clips play only while visible, never under reduced motion, and have a pause button.
