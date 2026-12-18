@@ -28,7 +28,8 @@ Do not change the deployment workflow (`.github/workflows/deploy.yml`), dependen
 - **Content** (`src/config.ts`): single source of truth for all text, links and data. Strings marked "highlightable" accept `[[phrase]]`, rendered by `Rich.astro` as the site's one highlight (a pale accent band, `.highlight`).
 - **Derived state** (`src/lib/site.ts`): which sections/nav links show (`hasSection`, `navSections`), profile links, CV availability (checked on disk at build time) and its file size.
 - **Design tokens** (`src/styles/global.css`): colours (named by job: `bg`, `surface`, `fg`, `fg-muted`, `accent`, …), fonts, type scale, radii, the `.highlight` band and `.text-link`. Tailwind's default palette and type scale are switched off, so use only token utilities (`text-fg-muted`, `bg-surface`, `text-md`, `rounded-md`). Contrast ratios are documented there; recalculate if a colour changes.
-- **Layout** (`src/layouts/Layout.astro`): head metadata, header, footer; used by `index.astro` and `404.astro`.
+- **Layout** (`src/layouts/Layout.astro`): head metadata (self-referencing canonical from `Astro.site` + pathname, Open Graph, Person JSON-LD on the home page; `noindex` prop for the 404 page), header, footer; used by `index.astro` and `404.astro`.
+- **SEO endpoints**: `src/pages/sitemap.xml.ts` (lists every `.astro` page except 404, no anchors) and `src/pages/robots.txt.ts` (allows all, points to the sitemap). No sitemap dependency.
 - **Components** (`src/components/`): `Section` (shared frame: heading in the left margin, sections separated by background tone), `Hero`, `About`, `Research`, `Projects`, `Publications`, `CV` (with `Experience`, `Education`, `CvEntry`), `Contact`, `Header`, `Footer`, `ProfileLinks`, `Icon`, `Mark` (brand mark), `Rich`.
 - Sections and nav links hide automatically when their data is empty (Publications and CV are currently hidden).
 
